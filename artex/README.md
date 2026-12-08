@@ -1,15 +1,15 @@
 # ARTEX combined source lab
 
-This directory combines the two requested ARTEX distributions in one reproducible workspace while preserving each upstream repository and its history as a pinned Git submodule.
+This workspace contains the two requested ARTEX distributions as pinned Git submodules. It preserves both upstream repositories and their commit histories instead of merging incompatible application internals.
 
 ## Pinned upstreams
 
 | Upstream | Pinned commit | Role |
 | --- | --- | --- |
-| [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) | `76f8125601451e5b5d2f74dfe63107075ef455ad` | Community continuation; current main snapshot |
-| [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) | `323af4e640a6ba1f6e2531d59fd2b5ef071615aa` | Original developer's maintained open-source snapshot |
+| [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) | `76f8125601451e5b5d2f74dfe63107075ef455ad` | Community continuation; selected main snapshot |
+| [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) | [`89991c85ab499b094d6dd4ab8c69abea532d41fc`](https://github.com/RuoJi6/ARTEX/commit/89991c85ab499b094d6dd4ab8c69abea532d41fc) | Published v0.3.36 release commit |
 
-The pins are intentional: a future upstream push will not silently change this workspace. Updating a pin requires an explicit submodule commit and a fresh CI run.
+RuoJi6 is pinned to the published v0.3.36 release rather than the newer unreleased main-branch snapshot. The newer main snapshot built successfully but its Go tests failed in CI, including approval-timeout, database archive/filter, and asynchronous task-state assertions. The released commit is a more defensible baseline; this workspace still reruns its own verification rather than assuming the release workflow proves every test here.
 
 ## Get both source trees
 
@@ -23,11 +23,11 @@ git -C artex/upstream/RuoJi6-ARTEX rev-parse HEAD
 
 ## Build and verify
 
-Both projects currently use the same Go module path (`github.com/Autumn-27/artex`) but have diverged substantially in implementation, dependencies, deployment topology, and sandboxing. They must remain separate Go modules; combining their source files into one module would create collisions and unreviewed behavioral changes.
+Both projects use the same Go module path (`github.com/Autumn-27/artex`) but have diverged in implementation, dependencies, deployment topology, and sandboxing. They remain separate Go modules; merging their files into one module would create collisions and unreviewed behavioral changes.
 
-Each source tree is verified independently by [the ARTEX integration workflow](../.github/workflows/artex-integration.yml). It checks the pinned commit, Go formatting, Go compilation, static analysis, Go tests, and the Next.js static frontend build for each upstream. The workflow uses a disposable PostgreSQL 16 service for tests and does not run scans or send probes to external targets.
+The [ARTEX integration workflow](../.github/workflows/artex-integration.yml) checks each pinned commit, reports Go formatting, compiles Go packages, runs static analysis and Go tests, and builds each Next.js static frontend. Tests use a disposable PostgreSQL 16 service. Go tests run with package and in-package parallelism limited (`-p 1 -parallel 1`) to reduce cross-test database interference. CI does not scan or probe external targets.
 
-Local prerequisites for full builds: Git with submodule support, Go 1.26.11 or newer in the 1.26 line, Node.js 22, npm, and PostgreSQL 16. Docker is required only for the upstream container deployment paths.
+Local prerequisites: Git with submodule support, Go 1.26.11 or newer in the 1.26 line, Node.js 22, npm, and PostgreSQL 16. Docker is required for the upstream container deployment paths.
 
 ## What “combined” means here
 
@@ -35,10 +35,10 @@ Local prerequisites for full builds: Git with submodule support, Go 1.26.11 or n
 - Both versions have one repeatable build-and-test gate.
 - Original upstream code, licenses, and commit histories remain intact.
 - They are not merged into one executable or one shared database. Their agent APIs, database migrations, container services, and network/sandbox implementations are not interchangeable.
-- No runtime orchestration is enabled by this integration branch. Starting both privileged sandbox stacks on the same Docker host would require a separately reviewed network, port, Docker-socket, and gateway design.
+- Runtime orchestration is not enabled. Running both privileged sandbox stacks on one Docker host requires a separately reviewed network, port, Docker-socket, and gateway design.
 
 ## Safety and upstream terms
 
-This workspace is for source review, compilation, automated tests, and isolated local lab validation only. The RuoJi6 upstream README explicitly restricts ARTEX to local isolated technical verification and prohibits using it against live online systems or production environments, including systems an operator owns or has permission to test. This combined workspace follows that stricter restriction. Do not point either agent at public websites, third-party systems, or production infrastructure.
+This workspace is for source review, compilation, automated tests, and isolated local lab validation only. RuoJi6's upstream README explicitly restricts ARTEX to local isolated technical verification and prohibits use against live online systems or production environments, including systems the operator owns or has permission to test. This combined workspace follows that stricter restriction. Do not point either agent at public websites, third-party systems, or production infrastructure.
 
 Both upstreams identify AGPL-3.0 licensing. Preserve their notices and review the full license and upstream terms before redistributing or hosting a modified version.

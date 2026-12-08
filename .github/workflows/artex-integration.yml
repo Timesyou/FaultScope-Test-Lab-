@@ -34,7 +34,7 @@ jobs:
             expected_sha: 76f8125601451e5b5d2f74dfe63107075ef455ad
           - label: RuoJi6 ARTEX
             path: artex/upstream/RuoJi6-ARTEX
-            expected_sha: 323af4e640a6ba1f6e2531d59fd2b5ef071615aa
+            expected_sha: 89991c85ab499b094d6dd4ab8c69abea532d41fc
 
     services:
       postgres:
