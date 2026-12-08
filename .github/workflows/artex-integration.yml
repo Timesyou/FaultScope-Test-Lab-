@@ -106,7 +106,7 @@ jobs:
 
       - name: Run Go tests
         working-directory: ${{ matrix.path }}
-        run: go test -p 1 ./...
+        run: go test -p 1 -parallel 1 ./...
 
       - name: Install frontend dependencies
         working-directory: ${{ matrix.path }}/web
