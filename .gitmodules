@@ -1,0 +1,6 @@
+[submodule "artex/upstream/BaaRai-ARTEX"]
+	path = artex/upstream/BaaRai-ARTEX
+	url = https://github.com/BaaRai/ARTEX.git
+[submodule "artex/upstream/RuoJi6-ARTEX"]
+	path = artex/upstream/RuoJi6-ARTEX
+	url = https://github.com/RuoJi6/ARTEX.git
